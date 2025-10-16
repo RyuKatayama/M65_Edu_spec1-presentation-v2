@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPEC(1) 実用志向型学習システム仕様</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Meiryo', 'メイリオ', sans-serif;
+            background: #2c3e50;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .presentation {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .slide {
+            width: 1122px;
+            min-height: 794px;
+            background: white;
+            margin: 20px auto;
+            padding: 40px 50px 100px 50px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: relative;
+            display: none;
+        }
+        
+        .slide.active {
+            display: block;
+        }
+        
+        .slide-header {
+            border-bottom: 4px solid #e74c3c;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .slide-title {
+            font-size: 32px;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        
+        .slide-subtitle {
+            font-size: 18px;
+            color: #7f8c8d;
+            margin-top: 8px;
+        }
+        
+        .slide-number {
+            position: absolute;
+            bottom: 50px;
+            right: 30px;
+            font-size: 16px;
+            color: #95a5a6;
+        }
+        
+        .navigation {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(236,240,241,0.9) 30%, rgba(236,240,241,1) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 10px;
+        }
+        
+        .nav-button {
+            padding: 10px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .nav-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .nav-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .nav-button.prev {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .nav-button.prev:hover:not(:disabled) {
+            background: #7f8c8d;
+        }
+        
+        .nav-button.next {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .nav-button.next:hover:not(:disabled) {
+            background: #c0392b;
+        }
+        
+        .slide-indicator {
+            font-size: 14px;
+            color: #7f8c8d;
+            padding: 8px 16px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .content {
+            margin-bottom: 20px;
+        }
+        
+        .highlight-box {
+            background: #fff5f5;
+            border-left: 5px solid #e74c3c;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 15px 0;
+        }
+        
+        .three-column {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .feature-box {
+            background: #f8f9fa;
+            border: 2px solid #e74c3c;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .feature-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        
+        .feature-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #2c3e50;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        
+        th, td {
+            border: 1px solid #bdc3c7;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        th {
+            background: #e74c3c;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .architecture-diagram {
+            border: 2px solid #e74c3c;
+            border-radius: 8px;
+            padding: 15px;
+            background: #fff5f5;
+            margin: 15px 0;
+        }
+        
+        .layer {
+            background: white;
+            border: 2px solid #e74c3c;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 8px 0;
+            text-align: center;
+        }
+        
+        .layer-title {
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 6px;
+        }
+        
+        .title-slide {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            flex-direction: column;
+        }
+        
+        .title-slide .slide-title {
+            color: white;
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+        
+        .title-slide .slide-subtitle {
+            color: #ecf0f1;
+            font-size: 26px;
+        }
+        
+        ul {
+            list-style-position: inside;
+            padding-left: 15px;
+        }
+        
+        li {
+            margin: 8px 0;
+            line-height: 1.5;
+            font-size: 15px;
+        }
+        
+        .spec-badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .comparison-table {
+            margin: 15px 0;
+        }
+        
+        .comparison-table td:first-child {
+            font-weight: bold;
+            background: #ecf0f1;
+        }
+        
+        .journey-step {
+            background: #f8f9fa;
+            border-left: 4px solid #e74c3c;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        
+        .journey-step-title {
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 8px;
+        }
+        
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .metric-label {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- スライド1: タイトル -->
+        <div class="slide active title-slide">
+            <div>
+                <h1 class="slide-title">SPEC(1)<br>実用志向型学習者向け<br>学習システム外部仕様</h1>
+                <p class="slide-subtitle">M⁶⁵理論による体系的要求開発の実践</p>
+                <p style="margin-top: 40px; font-size: 20px;">IEEE 42010 × 構造構成主義 × 生成AI</p>
+            </div>
+            <div class="slide-number">1 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()" disabled>← 前へ</button>
+                <span class="slide-indicator"><span id="current-slide">1</span> / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド2: 実用志向型学習者の特性分析 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">ステークホルダー1: 実用志向型学習者の特性</h2>
+                <p class="slide-subtitle">構造構成主義による関心相関性分析</p>
+            </div>
+            <div class="content">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">項目</th>
+                            <th style="width: 75%;">詳細</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>主要な関心</strong></td>
+                            <td>「仕事ですぐ使える知識・スキルが欲しい」</td>
+                        </tr>
+                        <tr>
+                            <td><strong>学習の動機</strong></td>
+                            <td>キャリアアップ、業務効率化、即戦力の獲得</td>
+                        </tr>
+                        <tr>
+                            <td><strong>学習における困難</strong></td>
+                            <td>抽象的な理論に意義を感じない、理論と実務の接続が見えない</td>
+                        </tr>
+                        <tr>
+                            <td><strong>理想の学習状態</strong></td>
+                            <td>実務課題を解決しながら必要な知識を習得</td>
+                        </tr>
+                        <tr>
+                            <td><strong>時間的制約</strong></td>
+                            <td>多忙(仕事をしながら学習)、効率重視</td>
+                        </tr>
+                        <tr>
+                            <td><strong>成果志向</strong></td>
+                            <td>学習プロセスよりも「できるようになること」を重視</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box">
+                    <h3 style="margin-bottom: 12px; color: #e74c3c;">💡 構造構成主義の洞察</h3>
+                    <p style="font-size: 16px;">
+                        実用志向型学習者にとって、「理論から入る学習」は非効率であり、学習意欲を低下させる。<br>
+                        <strong>「実務課題起点の学習」が最も関心相関性が高い。</strong>
+                    </p>
+                </div>
+
+                <h3 style="margin: 20px 0 10px 0;">関心事の優先順位(一般学習者との比較)</h3>
+                <div class="two-column">
+                    <div style="background: #fff5f5; padding: 15px; border-radius: 8px; border-left: 4px solid #e74c3c;">
+                        <h4 style="color: #e74c3c; margin-bottom: 10px;">最優先(実用志向型)</h4>
+                        <ul style="font-size: 14px;">
+                            <li>学習の意義理解(実務との接続)</li>
+                            <li>創造的実践(実務課題解決)</li>
+                            <li>AIとの協働(業務効率化ツール)</li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #95a5a6;">
+                        <h4 style="color: #7f8c8d; margin-bottom: 10px;">優先度低下(実用志向型)</h4>
+                        <ul style="font-size: 14px;">
+                            <li>他者との対話 → 業務ネットワーキングに変換</li>
+                            <li>失敗への安全性 → 実務では失敗コストあり</li>
+                            <li>深い理論的理解 → Just-in-Time学習で後回し</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">2 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">2 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド3: システム設計原則 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">プロジェクトベース学習(PBL)設計原則</h2>
+                <p class="slide-subtitle">実用志向型に最適化した5つの原則</p>
+            </div>
+            <div class="content">
+                <div class="feature-box" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; margin-bottom: 15px;">
+                    <div class="feature-title" style="color: white; font-size: 20px;">実用志向型向けPBLアーキテクチャ</div>
+                    <p style="font-size: 16px;">理論学習ではなく、実務課題解決を通じた学習</p>
+                </div>
+
+                <div class="three-column">
+                    <div class="feature-box">
+                        <div class="feature-title">1️⃣ Real-World First</div>
+                        <div class="feature-content">
+                            <p><strong>実務課題起点</strong></p>
+                            <p>理論から入らず、実際の業務課題から学習を開始</p>
+                            <p style="margin-top: 8px; font-size: 13px; color: #7f8c8d;">「この課題を解決するために、何を学ぶべきか」という順序</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-title">2️⃣ Just-in-Time Learning</div>
+                        <div class="feature-content">
+                            <p><strong>必要なときに必要なだけ</strong></p>
+                            <p>包括的な理論は後回し、今必要な知識を優先</p>
+                            <p style="margin-top: 8px; font-size: 13px; color: #7f8c8d;">「全部学んでから実践」ではなく「実践しながら学ぶ」</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-title">3️⃣ Outcome-Driven</div>
+                        <div class="feature-content">
+                            <p><strong>成果駆動</strong></p>
+                            <p>学習の成果物が実務で使えるもの</p>
+                            <p style="margin-top: 8px; font-size: 13px; color: #7f8c8d;">ポートフォリオではなく「実装可能な解決策」</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="two-column" style="margin-top: 15px;">
+                    <div class="feature-box">
+                        <div class="feature-title">4️⃣ Efficiency Optimization</div>
+                        <div class="feature-content">
+                            <p><strong>効率最適化</strong></p>
+                            <p>最短ルートで実務スキル習得</p>
+                            <p>無駄な学習コンテンツを排除</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-box">
+                        <div class="feature-title">5️⃣ Career-Connected</div>
+                        <div class="feature-content">
+                            <p><strong>キャリア接続</strong></p>
+                            <p>学習が履歴書/職務経歴書に書ける</p>
+                            <p>業界で認められるスキル・資格に直結</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 10px; color: #e74c3c;">📊 理論 vs 実践の時間配分</h3>
+                    <div style="display: flex; justify-content: space-around; margin-top: 15px;">
+                        <div style="text-align: center;">
+                            <p style="font-size: 14px; margin-bottom: 5px;">一般学習者向け</p>
+                            <p style="font-size: 24px; font-weight: bold; color: #3498db;">理論40% : 実践60%</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <p style="font-size: 14px; margin-bottom: 5px;">実用志向型向け</p>
+                            <p style="font-size: 24px; font-weight: bold; color: #e74c3c;">理論20% : 実践80%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">3 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">3 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド4: 外部仕様概要 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">SPEC(1) 外部仕様の全体構成</h2>
+                <p class="slide-subtitle">6つのサブシステムと統合アーキテクチャ</p>
+            </div>
+            <div class="content">
+                <div style="background: #fff5f5; padding: 20px; border-radius: 8px; border: 2px solid #e74c3c; margin-bottom: 20px;">
+                    <h3 style="color: #e74c3c; margin-bottom: 15px;">📋 6つの機能要求サブシステム</h3>
+                    
+                    <table style="font-size: 13px;">
+                        <thead>
+                            <tr>
+                                <th style="width: 15%;">SPEC ID</th>
+                                <th style="width: 30%;">サブシステム名</th>
+                                <th style="width: 55%;">主要機能</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="spec-badge">FR1.1</span></td>
+                                <td><strong>実務課題ベース学習エンジン</strong></td>
+                                <td>業務課題の取り込み、課題分解、実務テンプレート提供、業務成果測定</td>
+                            </tr>
+                            <tr>
+                                <td><span class="spec-badge">FR1.2</span></td>
+                                <td><strong>Just-in-Time学習配信</strong></td>
+                                <td>最小学習セット抽出、理論の実用的翻訳、マイクロラーニング</td>
+                            </tr>
+                            <tr>
+                                <td><span class="spec-badge">FR1.3</span></td>
+                                <td><strong>実務成果物作成支援</strong></td>
+                                <td>業務適用可能テンプレート、品質向上ガイド、デプロイ支援、ROI可視化</td>
+                            </tr>
+                            <tr>
+                                <td><span class="spec-badge">FR1.4</span></td>
+                                <td><strong>業務ネットワーキング</strong></td>
+                                <td>業界・職種別コミュニティ、実務課題共有、キャリア支援</td>
+                            </tr>
+                            <tr>
+                                <td><span class="spec-badge">FR1.5</span></td>
+                                <td><strong>時間効率最適化</strong></td>
+                                <td>学習時間の自動最適化、ながら学習、学習ROI追跡</td>
+                            </tr>
+                            <tr>
+                                <td><span class="spec-badge">FR1.6</span></td>
+                                <td><strong>AI協働(実務ツール)</strong></td>
+                                <td>AIコード生成、デバッグ支援、ドキュメント自動生成</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="highlight-box">
+                    <h3 style="margin-bottom: 10px; color: #e74c3c;">🔑 設計の核心</h3>
+                    <p style="font-size: 15px; line-height: 1.7;">
+                        <strong>実務課題ベース学習エンジン(FR1.1)が中核</strong>となり、他の5つのサブシステムが協調動作。<br>
+                        全てのサブシステムが「実務での成果」を最優先に設計されている。
+                    </p>
+                </div>
+            </div>
+            <div class="slide-number">4 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">4 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド5: FR1.1 実務課題ベース学習エンジン -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">FR1.1: 実務課題ベース学習エンジン</h2>
+                <p class="slide-subtitle"><span class="spec-badge">中核システム</span> Real-World First アプローチの実装</p>
+            </div>
+            <div class="content">
+                <div class="two-column">
+                    <div>
+                        <h3 style="margin-bottom: 10px; color: #e74c3c;">主要機能</h3>
+                        <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+                            <h4 style="color: #e74c3c; font-size: 15px; margin-bottom: 5px;">1. 業務課題の取り込み</h4>
+                            <ul style="font-size: 13px;">
+                                <li>入力:「Excelでの作業を自動化したい」</li>
+                                <li>処理:M⁶⁵理論30次元で構造化</li>
+                                <li>出力:課題解決ロードマップ</li>
+                            </ul>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+                            <h4 style="color: #e74c3c; font-size: 15px; margin-bottom: 5px;">2. 課題分解と段階的解決</h4>
+                            <ul style="font-size: 13px;">
+                                <li>ステップ1(2日):基本機能の実装</li>
+                                <li>ステップ2(3日):機能拡張</li>
+                                <li>ステップ3(2日):最適化・本番化</li>
+                            </ul>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+                            <h4 style="color: #e74c3c; font-size: 15px; margin-bottom: 5px;">3. 実務テンプレート提供</h4>
+                            <ul style="font-size: 13px;">
+                                <li>業界標準のテンプレート検索</li>
+                                <li>すぐ使えるコードスニペット</li>
+                                <li>ベストプラクティス提示</li>
+                            </ul>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                            <h4 style="color: #e74c3c; font-size: 15px; margin-bottom: 5px;">4. 業務成果の測定</h4>
+                            <ul style="font-size: 13px;">
+                                <li>ビジネスKPIの設定支援</li>
+                                <li>作業時間短縮効果の測定</li>
+                                <li>上司への報告資料生成</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 style="margin-bottom: 10px; color: #e74c3c;">実装例:業務課題の分析</h3>
+                        <div class="code-block">
+【入力】
+学習者:「顧客データをExcelで分析して
+        売上予測を立てたい」
+
+【システムの分析結果】
+━━━━━━━━━━━━━━━━━━━━━
+課題構造化(M⁶⁵理論30次元分析)
+
+【技術次元】
+・データ処理(pandas)
+・統計分析(scikit-learn)
+・可視化(matplotlib)
+
+【人間次元】
+・学習者の既存スキル:Excel上級
+・新規学習必要:Python基礎
+
+【社会次元】
+・業務への影響:月次レポート効率化
+・ステークホルダー:上司、営業部門
+
+【必要スキル】
+1. Python基礎(2時間)
+2. データ分析(3時間)
+3. 売上予測モデル(5時間)
+
+【推定効果】
+作業時間:5時間/週 → 30分/週
+年間節約:234時間
+投資回収:2週間
+━━━━━━━━━━━━━━━━━━━━━
+                        </div>
+                        
+                        <div class="highlight-box" style="margin-top: 15px;">
+                            <p style="font-size: 14px;"><strong>非機能要求:</strong></p>
+                            <ul style="font-size: 13px;">
+                                <li>ロードマップ生成:30秒以内</li>
+                                <li>テンプレート検索:5秒以内</li>
+                                <li>即座に業務で使用可能な品質</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">5 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">5 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド6: FR1.2 Just-in-Time学習 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">FR1.2: Just-in-Time学習配信システム</h2>
+                <p class="slide-subtitle">必要な時に必要な知識だけを提供</p>
+            </div>
+            <div class="content">
+                <h3 style="margin-bottom: 15px; color: #e74c3c;">最小学習セットの概念</h3>
+                
+                <div class="two-column">
+                    <div style="background: #fff5f5; padding: 15px; border-radius: 8px; border: 2px solid #e74c3c;">
+                        <h4 style="color: #e74c3c; margin-bottom: 10px;">【最小学習セット(Core)】</h4>
+                        <p style="font-size: 14px; margin-bottom: 10px;"><strong>今すぐ必要な知識のみ</strong></p>
+                        <ul style="font-size: 13px;">
+                            <li>Python基礎(変数、関数、ループ)→ 2時間</li>
+                            <li>Pandasライブラリの基本 → 3時間</li>
+                            <li>データ可視化(Matplotlib)→ 2時間</li>
+                        </ul>
+                        <p style="margin-top: 10px; font-weight: bold; color: #e74c3c;">合計:7時間で最低限の実装が可能</p>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #bdc3c7;">
+                        <h4 style="color: #7f8c8d; margin-bottom: 10px;">【拡張学習セット(Extended)】</h4>
+                        <p style="font-size: 14px; margin-bottom: 10px;"><strong>余裕があれば後で学ぶ</strong></p>
+                        <ul style="font-size: 13px;">
+                            <li>統計学の基礎 → 10時間</li>
+                            <li>機械学習アルゴリズム → 20時間</li>
+                            <li>クラス設計・設計パターン → 8時間</li>
+                        </ul>
+                        <p style="margin-top: 10px; color: #7f8c8d;">→ これらは後で学んでも良い</p>
+                    </div>
+                </div>
+
+                <h3 style="margin: 20px 0 10px 0; color: #e74c3c;">理論の「実用的翻訳」</h3>
+                
+                <table style="font-size: 13px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 50%;">従来の説明(理論重視)</th>
+                            <th style="width: 50%;">実用志向の説明(実践重視)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="vertical-align: top;">
+                                「機械学習は、データから関数f(x)を学習し、未知のデータに対する予測を行う手法です。損失関数を最小化することで最適なパラメータθを求めます...」
+                            </td>
+                            <td style="vertical-align: top; background: #fff5f5;">
+                                「機械学習は『エクセルの回帰分析の超強化版』です。大量のデータを読み込ませると、予測モデルを自動で作ります。<strong>コード3行で実装できます</strong>。詳しい数学は後で学びましょう。」
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin: 20px 0 10px 0; color: #e74c3c;">マイクロラーニング・モジュール</h3>
+                
+                <div class="three-column">
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; text-align: center;">
+                        <p style="font-size: 24px; font-weight: bold; color: #e74c3c;">5分</p>
+                        <p style="font-size: 13px; margin-top: 5px;">通勤中に学べる動画</p>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; text-align: center;">
+                        <p style="font-size: 24px; font-weight: bold; color: #e74c3c;">10分</p>
+                        <p style="font-size: 13px; margin-top: 5px;">昼休みに完結するハンズオン</p>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; text-align: center;">
+                        <p style="font-size: 24px; font-weight: bold; color: #e74c3c;">30分×4</p>
+                        <p style="font-size: 13px; margin-top: 5px;">週末に集中するプロジェクト</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">6 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">6 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド7: FR1.3 実務成果物作成支援 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">FR1.3: 実務成果物作成支援システム</h2>
+                <p class="slide-subtitle">学習成果を実務で即使える形に</p>
+            </div>
+            <div class="content">
+                <h3 style="margin-bottom: 15px; color: #e74c3c;">段階的品質向上ガイド</h3>
+                
+                <div class="three-column">
+                    <div style="background: #fffacd; padding: 15px; border-radius: 8px; border: 2px solid #f39c12;">
+                        <h4 style="color: #f39c12; margin-bottom: 10px;">【MVP版】1-2日</h4>
+                        <ul style="font-size: 13px;">
+                            <li>基本機能のみ動作</li>
+                            <li>エラー処理なし</li>
+                            <li>見た目は最低限</li>
+                        </ul>
+                        <p style="margin-top: 10px; font-weight: bold; font-size: 14px;">→ まず動くものを作る</p>
+                    </div>
+                    
+                    <div style="background: #e8f4f8; padding: 15px; border-radius: 8px; border: 2px solid #3498db;">
+                        <h4 style="color: #3498db; margin-bottom: 10px;">【実用版】+2-3日</h4>
+                        <ul style="font-size: 13px;">
+                            <li>主要な機能追加</li>
+                            <li>基本的なエラー処理</li>
+                            <li>見た目を改善</li>
+                        </ul>
+                        <p style="margin-top: 10px; font-weight: bold; font-size: 14px;">→ 自分の業務で使える</p>
+                    </div>
+                    
+                    <div style="background: #e8f5e9; padding: 15px; border-radius: 8px; border: 2px solid #27ae60;">
+                        <h4 style="color: #27ae60; margin-bottom: 10px;">【本番版】+2-3日</h4>
+                        <ul style="font-size: 13px;">
+                            <li>全機能実装</li>
+                            <li>完全なエラー処理</li>
+                            <li>ドキュメント整備</li>
+                        </ul>
+                        <p style="margin-top: 10px; font-weight: bold; font-size: 14px;">→ チームで使える、上司に見せられる</p>
+                    </div>
+                </div>
+
+                <h3 style="margin: 20px 0 10px 0; color: #e74c3c;">ROI(投資対効果)の可視化</h3>
+                
+                <div style="background: #fff5f5; padding: 20px; border-radius: 8px; border: 2px solid #e74c3c;">
+                    <h4 style="color: #e74c3c; margin-bottom: 15px; font-size: 18px;">学習ROIレポート(自動生成)</h4>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                        <div class="metric-card">
+                            <div class="metric-value">30時間</div>
+                            <div class="metric-label">学習時間投資</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">54時間</div>
+                            <div class="metric-label">年間節約時間</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">2ヶ月</div>
+                            <div class="metric-label">投資回収期間</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; background: white; padding: 15px; border-radius: 6px;">
+                        <p style="font-size: 15px;"><strong>業務改善効果:</strong></p>
+                        <ul style="font-size: 14px; margin-top: 8px;">
+                            <li>月次レポート作成時間:5時間 → 0.5時間(<strong style="color: #e74c3c;">90%削減</strong>)</li>
+                            <li>金銭換算:約<strong style="color: #e74c3c;">30万円/年</strong>の効率化</li>
+                            <li>習得スキル:Python、データ分析、可視化</li>
+                        </ul>
+                    </div>
+                    
+                    <p style="margin-top: 15px; text-align: center; font-size: 15px; font-weight: bold; color: #e74c3c;">
+                        → 上司への説得材料として活用
+                    </p>
+                </div>
+            </div>
+            <div class="slide-number">7 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">7 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド8: FR1.4 業務ネットワーキング -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">FR1.4: 業務志向型コミュニティシステム</h2>
+                <p class="slide-subtitle">同業界・同職種の実務的交流</p>
+            </div>
+            <div class="content">
+                <div class="two-column">
+                    <div>
+                        <h3 style="margin-bottom: 10px; color: #e74c3c;">業界・職種別コミュニティ</h3>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            <p style="font-size: 14px; margin-bottom: 10px;"><strong>一般的な「学習コミュニティ」ではない:</strong></p>
+                            <ul style="font-size: 13px;">
+                                <li>「マーケティング担当者のためのデータ分析コミュニティ」</li>
+                                <li>「人事部門のためのPython自動化コミュニティ」</li>
+                                <li>「営業部門のための顧客分析コミュニティ」</li>
+                            </ul>
+                            <p style="margin-top: 10px; font-size: 13px; color: #7f8c8d;">→ 抽象的な交流ではなく、実務的なネットワーキング</p>
+                        </div>
+                        
+                        <h3 style="margin-bottom: 10px; color: #e74c3c;">実務課題の共有・解決</h3>
+                        <div style="background: #fff5f5; padding: 12px; border-radius: 6px; border-left: 4px solid #e74c3c; margin-bottom: 10px;">
+                            <p style="font-size: 13px;"><strong>学習者A:</strong>「在庫管理の自動化に取り組んでいますが、リアルタイム更新で困っています」</p>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; border-left: 4px solid #3498db; margin-bottom: 10px;">
+                            <p style="font-size: 13px;"><strong>学習者B:</strong>「同じ課題を3ヶ月前に解決しました。WebSocketを使うと簡単ですよ。コード共有します」</p>
+                        </div>
+                        <div style="background: #e8f5e9; padding: 12px; border-radius: 6px; border-left: 4px solid #27ae60;">
+                            <p style="font-size: 13px;"><strong>メンター:</strong>「製造業では○○の方が一般的です。セキュリティの観点から△△に注意してください」</p>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 style="margin-bottom: 10px; color: #e74c3c;">キャリア支援・転職情報</h3>
+                        <div style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                            <h4 style="color: white; margin-bottom: 10px;">スキルの可視化</h4>
+                            <p style="font-size: 14px;">習得したスキルを履歴書/職務経歴書に変換</p>
+                        </div>
+                        
+                        <div style="background: white; border: 2px solid #e74c3c; padding: 15px; border-radius: 8px;">
+                            <h4 style="color: #e74c3c; margin-bottom: 10px;">履歴書への記載例</h4>
+                            <div style="background: #f8f9fa; padding: 12px; border-radius: 4px; font-size: 13px;">
+                                <p><strong>【業務改善実績】</strong></p>
+                                <p style="margin-top: 8px;">Pythonによる業務自動化システムを開発し、月次レポート作成時間を90%削減(5時間→0.5時間)。</p>
+                                <p style="margin-top: 8px;"><strong>使用技術:</strong> Python, Pandas, Matplotlib, Excel API</p>
+                                <p style="margin-top: 8px;"><strong>効果:</strong> 年間234時間の業務時間削減、約30万円の効率化に相当</p>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #e8f4f8; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                            <h4 style="color: #3498db; margin-bottom: 10px;">📊 マッチング結果</h4>
+                            <ul style="font-size: 13px;">
+                                <li>あなたのスキルセットで応募可能な求人:<strong style="color: #e74c3c;">23件</strong></li>
+                                <li>平均年収:<strong style="color: #e74c3c;">+120万円</strong></li>
+                                <li>このスキルを追加すると選択肢が2倍:<strong>「機械学習」</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 15px;">
+                    <p style="font-size: 14px;"><strong>非機能要求:</strong></p>
+                    <ul style="font-size: 13px;">
+                        <li>プロフェッショナルな雰囲気(趣味ではなく業務スキル向上の場)</li>
+                        <li>機密情報の保護(NDA配慮、一般化した形での共有)</li>
+                        <li>現役実務者(上級者)がメンターとして参加</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="slide-number">8 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">8 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド9: FR1.5 時間効率最適化 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">FR1.5: 時間効率最適化システム</h2>
+                <p class="slide-subtitle">多忙な実務者の限られた時間で最大効果</p>
+            </div>
+            <div class="content">
+                <h3 style="margin-bottom: 15px; color: #e74c3c;">学習時間の自動最適化</h3>
+                
+                <div style="background: #fff5f5; padding: 20px; border-radius: 8px; border: 2px solid #e74c3c; margin-bottom: 20px;">
+                    <h4 style="color: #e74c3c; margin-bottom: 15px;">あなた専用の学習プラン(自動生成)</h4>
+                    
+                    <table style="font-size: 13px;">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">時間帯</th>
+                                <th style="width: 30%;">学習活動</th>
+                                <th style="width: 15%;">所要時間</th>
+                                <th style="width: 35%;">内容</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>平日朝</td>
+                                <td>通勤時動画学習</td>
+                                <td>30分</td>
+                                <td>概念の理解、理論の説明</td>
+                            </tr>
+                            <tr>
+                                <td>平日昼</td>
+                                <td>昼休みクイズ</td>
+                                <td>15分</td>
+                                <td>復習・確認問題</td>
+                            </tr>
+                            <tr>
+                                <td>土曜午前</td>
+                                <td>プロジェクト実装</td>
+                                <td>2時間</td>
+                                <td>実際にコードを書く</td>
+                            </tr>
+                            <tr>
+                                <td>日曜午後</td>
+                                <td>振り返り・改善</td>
+                                <td>1時間</td>
+                                <td>今週の学びの整理</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <p style="text-align: center; margin-top: 15px; font-weight: bold; color: #e74c3c;">
+                        合計:週4時間で、4週間後に成果物完成
+                    </p>
+                </div>
+
+                <div class="two-column">
+                    <div>
+                        <h3 style="margin-bottom: 10px; color: #e74c3c;">「ながら学習」コンテンツ</h3>
+                        <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+                            <h4 style="font-size: 14px; margin-bottom: 5px;">🚃 通勤中</h4>
+                            <p style="font-size: 13px;">Podcast形式の概念解説</p>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+                            <h4 style="font-size: 14px; margin-bottom: 5px;">🏋️ ジム中</h4>
+                            <p style="font-size: 13px;">音声クイズ(「答えは1、2、3のどれ?」)</p>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                            <h4 style="font-size: 14px; margin-bottom: 5px;">🍳 家事中</h4>
+                            <p style="font-size: 13px;">背景知識の音声講義</p>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 13px; color: #7f8c8d;">→ 実装作業以外は「ながら学習」で効率化</p>
+                    </div>
+                    
+                    <div>
+                        <h3 style="margin-bottom: 10px; color: #e74c3c;">学習ROIの追跡</h3>
+                        <div style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; padding: 20px; border-radius: 8px; text-align: center;">
+                            <h4 style="color: white; margin-bottom: 15px;">投資対効果の可視化</h4>
+                            <div style="font-size: 14px; line-height: 2;">
+                                <p>これまでの学習時間:<strong style="font-size: 24px;">20時間</strong></p>
+                                <p>節約できた業務時間:<strong style="font-size: 24px;">50時間</strong></p>
+                                <p style="margin-top: 10px; font-size: 18px;">投資対効果:<strong style="font-size: 32px;">2.5倍</strong></p>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #e8f5e9; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                            <h4 style="color: #27ae60; margin-bottom: 10px;">今後の見込み</h4>
+                            <p style="font-size: 13px;">さらに<strong>月10時間</strong>の節約が可能</p>
+                            <p style="font-size: 13px; margin-top: 5px;">→ 学習時間は「投資」であり「リターン」がある</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">9 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">9 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド10: FR1.6 AI協働 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">FR1.6: 実務志向AI協働システム</h2>
+                <p class="slide-subtitle">AIを業務効率化ツールとして活用</p>
+            </div>
+            <div class="content">
+                <div class="two-column">
+                    <div>
+                        <h3 style="margin-bottom: 10px; color: #e74c3c;">AIコード生成アシスタント</h3>
+                        <div class="code-block" style="font-size: 12px;">
+【対話例】
+
+学習者:「Excelから顧客データを読み込んで、
+        売上TOP10を表示したい」
+
+AI:「はい、以下のコードで実現できます:
+
+```python
+import pandas as pd
+
+# Excelファイルを読み込み
+df = pd.read_excel('顧客データ.xlsx')
+
+# 売上でソートして上位10件を取得
+top10 = df.nlargest(10, '売上')
+
+# 結果を表示
+print(top10[['顧客名', '売上']])
+```
+
+このコードをコピーして実行してください。
+ファイル名を実際のファイル名に変更してください。」
+                        </div>
+                        <p style="font-size: 13px; color: #7f8c8d; margin-top: 10px;">→ 「教育的な説明」よりも「すぐ使えるコード」を優先</p>
+                    </div>
+                    
+                    <div>
+                        <h3 style="margin-bottom: 10px; color: #e74c3c;">業務ドキュメント自動生成</h3>
+                        <div style="background: #fff5f5; padding: 15px; border-radius: 8px; border: 2px solid #e74c3c; margin-bottom: 15px;">
+                            <h4 style="color: #e74c3c; margin-bottom: 10px;">自動生成される資料</h4>
+                            <ul style="font-size: 13px;">
+                                <li><strong>上司向け報告書:</strong>システム概要、期待効果、必要リソース</li>
+                                <li><strong>同僚向けマニュアル:</strong>使い方(画面キャプチャ付き)、FAQ</li>
+                                <li><strong>技術ドキュメント:</strong>システム構成、保守方法</li>
+                            </ul>
+                        </div>
+                        
+                        <h3 style="margin-bottom: 10px; color: #e74c3c;">AIの限界の明示</h3>
+                        <div style="background: #fffacd; padding: 15px; border-radius: 8px; border-left: 4px solid #f39c12;">
+                            <p style="font-size: 14px; font-weight: bold; color: #f39c12; margin-bottom: 10px;">⚠️ 確認事項</p>
+                            <ul style="font-size: 13px;">
+                                <li>会社のセキュリティポリシーに準拠していますか?</li>
+                                <li>データの機密性に問題はありませんか?</li>
+                                <li>上司の承認は必要ですか?</li>
+                            </ul>
+                            <p style="margin-top: 10px; font-size: 13px; font-weight: bold;">最終的な使用判断はあなたにお任せします。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 15px;">
+                    <h3 style="margin-bottom: 10px; color: #e74c3c;">🤖 AIと人間の役割分担</h3>
+                    <table style="font-size: 13px;">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">AI(自動化可能)</th>
+                                <th style="width: 50%;">人間(判断が必要)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <ul>
+                                        <li>データ収集</li>
+                                        <li>パターン認識</li>
+                                        <li>反復作業</li>
+                                        <li>初案作成</li>
+                                    </ul>
+                                </td>
+                                <td>
+                                    <ul>
+                                        <li>目的設定</li>
+                                        <li>価値判断</li>
+                                        <li>創造的統合</li>
+                                        <li>最終判断</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="slide-number">10 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">10 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド11: システムアーキテクチャ全体図 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">LS(1) システムアーキテクチャ</h2>
+                <p class="slide-subtitle">実用志向型特化アーキテクチャ</p>
+            </div>
+            <div class="content">
+                <div class="architecture-diagram">
+                    <div class="layer" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white;">
+                        <div class="layer-title" style="color: white;">業務統合インターフェース層</div>
+                        <div style="font-size: 13px; margin-top: 6px; color: white;">業務システムとの連携、カレンダー統合、業務データ取り込み</div>
+                    </div>
+
+                    <div class="layer" style="background: #fff5f5; border-color: #e74c3c;">
+                        <div class="layer-title">実務課題エンジン(中核)</div>
+                        <div style="font-size: 13px; margin-top: 6px;">
+                            課題取り込み・分解 | Just-in-Time学習コンテンツ選択 | ROI計算
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0;">
+                        <div class="layer" style="background: #fffacd; border-color: #f39c12; padding: 12px;">
+                            <div class="layer-title" style="font-size: 14px; color: #f39c12;">PBL支援<br>システム</div>
+                            <div style="font-size: 11px; margin-top: 5px;">実務プロジェクト管理</div>
+                        </div>
+                        <div class="layer" style="background: #e8f4f8; border-color: #3498db; padding: 12px;">
+                            <div class="layer-title" style="font-size: 14px; color: #3498db;">JIT学習<br>配信</div>
+                            <div style="font-size: 11px; margin-top: 5px;">最小学習セット提供</div>
+                        </div>
+                        <div class="layer" style="background: #e8f5e9; border-color: #27ae60; padding: 12px;">
+                            <div class="layer-title" style="font-size: 14px; color: #27ae60;">成果物<br>作成支援</div>
+                            <div style="font-size: 11px; margin-top: 5px;">業務適用テンプレート</div>
+                        </div>
+                        <div class="layer" style="background: #f3e5f5; border-color: #9b59b6; padding: 12px;">
+                            <div class="layer-title" style="font-size: 14px; color: #9b59b6;">時間最適化<br>エンジン</div>
+                            <div style="font-size: 11px; margin-top: 5px;">効率的学習計画</div>
+                        </div>
+                    </div>
+
+                    <div class="layer" style="background: #f8f9fa; border-color: #95a5a6;">
+                        <div class="layer-title">業務志向型コミュニティ基盤</div>
+                        <div style="font-size: 13px; margin-top: 6px;">
+                            業界別・職種別 | 実務課題共有 | キャリア支援
+                        </div>
+                    </div>
+
+                    <div class="layer" style="background: #ecf0f1; border-color: #7f8c8d;">
+                        <div class="layer-title">実務特化AIエージェント群</div>
+                        <div style="font-size: 13px; margin-top: 6px;">
+                            コード生成 | デバッグ支援 | ドキュメント自動生成 | ベストプラクティス提案
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 15px;">
+                    <h3 style="margin-bottom: 10px; color: #e74c3c;">🔑 アーキテクチャの特徴</h3>
+                    <ul style="font-size: 14px;">
+                        <li><strong>実務課題エンジンが中核:</strong>全てのサブシステムが実務課題起点で動作</li>
+                        <li><strong>業務システム統合:</strong>学習と業務の境界をシームレスに</li>
+                        <li><strong>効率最優先設計:</strong>時間効率を最大化する構造</li>
+                        <li><strong>実務品質保証:</strong>全ての成果物が業務で即使用可能</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="slide-number">11 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">11 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド12: 一般学習者向けとの比較 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">他ステークホルダーとの設計差異</h2>
+                <p class="slide-subtitle">実用志向型(SH1) vs 一般学習者向けシステムの比較</p>
+            </div>
+            <div class="content">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">要素</th>
+                            <th style="width: 37.5%;">一般学習者向けシステム</th>
+                            <th style="width: 37.5%;">実用志向型向け(SH1)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>学習の起点</strong></td>
+                            <td>学習目標、興味</td>
+                            <td style="background: #fff5f5;"><strong>業務課題</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>コンテンツ</strong></td>
+                            <td>包括的・体系的</td>
+                            <td style="background: #fff5f5;"><strong>最小限・Just-in-Time</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>成果物</strong></td>
+                            <td>ポートフォリオ、学習記録</td>
+                            <td style="background: #fff5f5;"><strong>業務で使える実装物</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>コミュニティ</strong></td>
+                            <td>多様な背景の学習者</td>
+                            <td style="background: #fff5f5;"><strong>同業界・同職種</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>評価基準</strong></td>
+                            <td>理解度、30次元成長</td>
+                            <td style="background: #fff5f5;"><strong>業務改善効果、ROI</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>時間配分</strong></td>
+                            <td>理論:実践 = 4:6</td>
+                            <td style="background: #fff5f5;"><strong>理論:実践 = 2:8</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>AI活用</strong></td>
+                            <td>学習支援パートナー</td>
+                            <td style="background: #fff5f5;"><strong>業務効率化ツール</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>学習完了率</strong></td>
+                            <td>70%</td>
+                            <td style="background: #fff5f5;"><strong>85%</strong>(実務効果が明確なため)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>学習時間</strong></td>
+                            <td>100時間</td>
+                            <td style="background: #fff5f5;"><strong>50時間</strong>(効率化により半減)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>実務適用率</strong></td>
+                            <td>40%</td>
+                            <td style="background: #fff5f5;"><strong>90%</strong>(最初から実務課題)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box">
+                    <h3 style="margin-bottom: 10px; color: #e74c3c;">💡 構造構成主義の実践</h3>
+                    <p style="font-size: 15px;">
+                        同じ「学習者」であっても、<strong>関心の違い</strong>により、最適なシステムアーキテクチャは大きく異なる。<br>
+                        実用志向型には「実務課題起点・効率最優先」の設計が関心相関性が高い。
+                    </p>
+                </div>
+            </div>
+            <div class="slide-number">12 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">12 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド13: ユーザージャーニー前半 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">実装例:ユーザージャーニー(1/2)</h2>
+                <p class="slide-subtitle">実用志向型学習者Aさんのストーリー Week 1-2</p>
+            </div>
+            <div class="content">
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="color: #e74c3c; margin-bottom: 10px;">👤 Aさんのプロファイル</h3>
+                    <ul style="font-size: 14px;">
+                        <li>職種:マーケティング担当者(30歳)</li>
+                        <li>課題:Excel作業に毎週5時間かかっている</li>
+                        <li>目標:Pythonで自動化したい</li>
+                        <li>制約:週末に3時間しか学習時間が取れない</li>
+                    </ul>
+                </div>
+
+                <h3 style="margin-bottom: 10px; color: #e74c3c;">Week 1: 課題の取り込みと学習開始</h3>
+                
+                <div class="journey-step">
+                    <div class="journey-step-title">[Day 1 - 土曜 9:00] 業務課題の入力</div>
+                    <div class="code-block" style="font-size: 12px;">
+システム:「ようこそ!まず、解決したい業務課題を教えてください」
+
+Aさん:「毎週Excelで顧客データを集計して、レポートを作るのに5時間かかっています」
+
+システム:「素晴らしい!その作業は自動化できます。
+
+【分析結果】
+・自動化難易度:★★☆☆☆(初心者でも可能)
+・学習時間:約12時間(週3時間なら4週間)
+・予想される効果:作業時間5時間→15分(95%削減)
+・年間節約時間:約250時間
+
+始めますか?」
+
+Aさん:「はい!」
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="journey-step-title">[Day 1 - 9:15] 学習プランの提示</div>
+                    <div style="background: #fff5f5; padding: 12px; border-radius: 6px; margin-top: 10px;">
+                        <p style="font-size: 14px; font-weight: bold; color: #e74c3c; margin-bottom: 10px;">今日の学習プラン(2時間)</p>
+                        <ul style="font-size: 13px;">
+                            <li>Step 1(30分):Python基礎(必要最小限)</li>
+                            <li>Step 2(60分):Excelデータ読み込み実践</li>
+                            <li>Step 3(30分):簡単な集計とグラフ作成</li>
+                        </ul>
+                        <p style="margin-top: 10px; font-size: 13px; font-weight: bold;">→ 今日の終わりには動くプロトタイプが完成!</p>
+                    </div>
+                </div>
+
+                <h3 style="margin: 20px 0 10px 0; color: #e74c3c;">Week 2: 段階的な機能追加</h3>
+                
+                <div class="journey-step">
+                    <div class="journey-step-title">[Week 2 - 土曜] MVP版 → 実用版への改善</div>
+                    <div style="font-size: 14px; margin-top: 10px;">
+                        <p style="margin-bottom: 8px;"><strong>システムからの提案:</strong></p>
+                        <p style="font-size: 13px;">「先週作ったプロトタイプを、実務レベルに改善します。今週の課題:</p>
+                        <ul style="font-size: 13px; margin-top: 5px;">
+                            <li>複数のExcelファイルを一括処理</li>
+                            <li>グラフの見た目を改善</li>
+                            <li>エラー処理を追加</li>
+                        </ul>
+                        <p style="margin-top: 10px; font-size: 13px; font-weight: bold; color: #e74c3c;">→ これで、月曜から実務で使えます!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">13 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">13 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド14: ユーザージャーニー後半 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">実装例:ユーザージャーニー(2/2)</h2>
+                <p class="slide-subtitle">Week 3-4: 完成と業務投入、そしてROI実感</p>
+            </div>
+            <div class="content">
+                <h3 style="margin-bottom: 10px; color: #e74c3c;">Week 3: さらなる機能追加</h3>
+                
+                <div class="journey-step">
+                    <div class="journey-step-title">[Week 3] 実用版 → 本番版への仕上げ</div>
+                    <div style="background: #e8f5e9; padding: 15px; border-radius: 6px; margin-top: 10px;">
+                        <p style="font-size: 14px; margin-bottom: 10px;"><strong>追加機能:</strong></p>
+                        <ul style="font-size: 13px;">
+                            <li>✅ 自動メール送信(レポートを上司に送る)</li>
+                            <li>✅ スケジュール実行(毎週月曜9時に自動実行)</li>
+                            <li>✅ エラーログ記録と通知</li>
+                        </ul>
+                        <p style="margin-top: 10px; font-weight: bold; color: #27ae60;">→ 完全自動化の達成!</p>
+                    </div>
+                </div>
+
+                <h3 style="margin: 20px 0 10px 0; color: #e74c3c;">Week 4: 完成と業務投入</h3>
+                
+                <div class="journey-step">
+                    <div class="journey-step-title">[Week 4 - 月曜朝] 初めての自動実行</div>
+                    <div class="code-block" style="font-size: 12px;">
+Aさん:「できました!今朝、システムが自動でレポートを作成して、
+        上司にメールを送りました!」
+
+システム:「おめでとうございます!」
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; padding: 25px; border-radius: 12px; margin: 20px 0;">
+                    <h3 style="color: white; margin-bottom: 15px; text-align: center;">🎉 成果サマリー</h3>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px; text-align: center;">
+                            <p style="font-size: 32px; font-weight: bold;">12時間</p>
+                            <p style="font-size: 14px;">学習時間投資</p>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px; text-align: center;">
+                            <p style="font-size: 32px; font-weight: bold;">95%削減</p>
+                            <p style="font-size: 14px;">作業時間短縮</p>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px; text-align: center;">
+                            <p style="font-size: 32px; font-weight: bold;">250時間</p>
+                            <p style="font-size: 14px;">年間節約</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; background: white; color: #2c3e50; padding: 15px; border-radius: 8px;">
+                        <p style="font-size: 15px;"><strong>業務改善効果:</strong></p>
+                        <ul style="font-size: 14px; margin-top: 8px;">
+                            <li>月次レポート作成:5時間/週 → 15分/週</li>
+                            <li>投資対効果:約20倍</li>
+                            <li>習得スキル:Python、データ分析、自動化</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <div class="journey-step-title">[Week 4 - 金曜] 上司への報告</div>
+                    <div style="font-size: 13px; margin-top: 10px;">
+                        <p style="margin-bottom: 8px;"><strong>システムが自動生成した報告資料:</strong></p>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 6px;">
+                            <p style="font-weight: bold; margin-bottom: 10px;">【業務改善報告】</p>
+                            <ul>
+                                <li>課題:週次レポート作成に5時間</li>
+                                <li>解決策:Pythonによる自動化システム開発</li>
+                                <li>効果:作業時間95%削減、年間250時間の節約</li>
+                                <li>金銭効果:約140万円/年の効率化に相当</li>
+                                <li>今後の展開:他部門への横展開可能</li>
+                            </ul>
+                        </div>
+                        <p style="margin-top: 10px; font-weight: bold; color: #e74c3c;">→ 上司から高評価、昇給のきっかけに!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">14 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">14 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド15: 期待される効果 -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">期待される効果とROI</h2>
+                <p class="slide-subtitle">実用志向型特化設計による成果</p>
+            </div>
+            <div class="content">
+                <h3 style="margin-bottom: 15px; color: #e74c3c;">学習者への効果</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px;">
+                    <div class="metric-card">
+                        <div class="metric-value">85%</div>
+                        <div class="metric-label">学習完了率<br>(一般:70%)</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">50時間</div>
+                        <div class="metric-label">学習時間<br>(一般:100時間)</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">90%</div>
+                        <div class="metric-label">実務適用率<br>(一般:40%)</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">20倍</div>
+                        <div class="metric-label">平均ROI<br>(測定可能)</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 15px; color: #e74c3c;">企業・組織への効果</h3>
+                
+                <table style="font-size: 14px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">効果項目</th>
+                            <th style="width: 70%;">詳細</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>業務効率化</strong></td>
+                            <td>学習者1人あたり年間平均<strong style="color: #e74c3c;">200時間</strong>の業務時間節約</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DX推進</strong></td>
+                            <td>現場主導のデジタル化が進む、ボトムアップのイノベーション</td>
+                        </tr>
+                        <tr>
+                            <td><strong>人材育成ROI</strong></td>
+                            <td>学習支援投資の回収期間が短い(<strong style="color: #e74c3c;">3-6ヶ月</strong>)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>イノベーション創出</strong></td>
+                            <td>現場課題から新しい解決策が生まれる、業務プロセス改善の連鎖</td>
+                        </tr>
+                        <tr>
+                            <td><strong>従業員満足度</strong></td>
+                            <td>スキルアップによるエンゲージメント向上、離職率低下</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 10px; color: #e74c3c;">💰 投資対効果の試算例(100名規模)</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                        <div>
+                            <p style="font-size: 15px; margin-bottom: 8px;"><strong>【コスト】</strong></p>
+                            <ul style="font-size: 14px;">
+                                <li>システム開発・運用:年間3,000万円</li>
+                                <li>学習時間(業務時間内):100名×50時間</li>
+                                <li>合計コスト:約8,000万円/年</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p style="font-size: 15px; margin-bottom: 8px;"><strong>【効果】</strong></p>
+                            <ul style="font-size: 14px;">
+                                <li>業務効率化:100名×200時間/年</li>
+                                <li>金銭換算:約<strong style="color: #e74c3c; font-size: 18px;">6億円/年</strong></li>
+                                <li><strong>ROI:約7.5倍</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-number">15 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">15 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド16: まとめ -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2 class="slide-title">まとめ:M⁶⁵理論による要求開発の革新性</h2>
+                <p class="slide-subtitle">体系的かつ高生産性な要求開発の実現</p>
+            </div>
+            <div class="content">
+                <div style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; padding: 25px; border-radius: 12px; margin-bottom: 20px;">
+                    <h3 style="color: white; margin-bottom: 15px; font-size: 22px;">🎯 本事例で実証したこと</h3>
+                    <p style="font-size: 17px; line-height: 1.8;">
+                        M⁶⁵理論 × IEEE 42010 × 生成AIの組み合わせにより、<br>
+                        <strong>従来困難だった「要求開発」を体系的かつ高生産性で実施</strong>できることを示した
+                    </p>
+                </div>
+
+                <div class="two-column">
+                    <div style="background: #fff5f5; padding: 20px; border-radius: 8px; border-left: 5px solid #e74c3c;">
+                        <h3 style="color: #e74c3c; margin-bottom: 12px;">📋 使用したM⁶⁵理論の要素</h3>
+                        <ul style="font-size: 14px; line-height: 1.8;">
+                            <li><strong>構造構成主義:</strong>関心相関性による学習者タイプ分類(実用/探究/創造/社会貢献)</li>
+                            <li><strong>IEEE 42010:</strong>ステークホルダー駆動設計、Concerns抽出、外部仕様導出</li>
+                            <li><strong>圏論的翻訳:</strong>理論↔実務の構造保存的変換</li>
+                            <li><strong>30次元統合空間:</strong>業務課題の多次元分析</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #f3e5f5; padding: 20px; border-radius: 8px; border-left: 5px solid #9b59b6;">
+                        <h3 style="color: #9b59b6; margin-bottom: 12px;">🚀 ブレイクスルー</h3>
+                        <ul style="font-size: 14px; line-height: 1.8;">
+                            <li>要求開発の<strong>体系化</strong></li>
+                            <li>生成AIとの協働による<strong>生産性向上</strong></li>
+                            <li>ステークホルダー細分化による<strong>精度向上</strong></li>
+                            <li>構造保存的翻訳による<strong>客観性確保</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 style="margin: 20px 0 10px 0; color: #e74c3c;">📄 同様のアプローチで展開可能</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                    <div style="background: #fffacd; padding: 15px; border-radius: 8px; text-align: center;">
+                        <p style="font-weight: bold; margin-bottom: 8px;">ステークホルダー2</p>
+                        <p style="font-size: 14px;">探究志向型学習者</p>
+                        <p style="font-size: 12px; margin-top: 5px; color: #7f8c8d;">→ 探究コミュニティ設計</p>
+                    </div>
+                    <div style="background: #e8f4f8; padding: 15px; border-radius: 8px; text-align: center;">
+                        <p style="font-weight: bold; margin-bottom: 8px;">ステークホルダー3</p>
+                        <p style="font-size: 14px;">創造志向型学習者</p>
+                        <p style="font-size: 12px; margin-top: 5px; color: #7f8c8d;">→ 異分野統合プロジェクト設計</p>
+                    </div>
+                    <div style="background: #e8f5e9; padding: 15px; border-radius: 8px; text-align: center;">
+                        <p style="font-weight: bold; margin-bottom: 8px;">ステークホルダー4</p>
+                        <p style="font-size: 14px;">社会貢献志向型学習者</p>
+                        <p style="font-size: 12px; margin-top: 5px; color: #7f8c8d;">→ 社会課題解決設計</p>
+                    </div>
+                </div>
+
+                <div style="background: #fff9e6; border: 3px solid #f39c12; padding: 20px; border-radius: 12px; margin-top: 20px;">
+                    <h3 style="color: #d68910; margin-bottom: 12px; font-size: 20px; text-align: center;">
+                        💡 要求開発の新パラダイム
+                    </h3>
+                    <p style="font-size: 16px; text-align: center; line-height: 1.8; color: #2c3e50;">
+                        M⁶⁵理論による<strong>体系的フレームワーク</strong> ×<br>
+                        生成AIによる<strong>生産性向上</strong> ×<br>
+                        構造保存的翻訳による<strong>客観性確保</strong><br>
+                        <br>
+                        = <strong style="color: #e74c3c; font-size: 20px;">システム要求開発の革新</strong>
+                    </p>
+                </div>
+            </div>
+            <div class="slide-number">16 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">16 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()">次へ →</button>
+            </div>
+        </div>
+
+        <!-- スライド17: 終了 -->
+        <div class="slide title-slide">
+            <div>
+                <h1 class="slide-title">ご清聴ありがとうございました</h1>
+                <p class="slide-subtitle">M⁶⁵理論 × IEEE 42010 × 生成AI<br>要求開発の新時代</p>
+                <p style="margin-top: 60px; font-size: 18px;">SPEC(1) 実用志向型学習システム外部仕様</p>
+                <p style="margin-top: 20px; font-size: 16px;">次のステークホルダー展開へ...</p>
+            </div>
+            <div class="slide-number" style="color: white;">17 / 17</div>
+            <div class="navigation">
+                <button class="nav-button prev" onclick="previousSlide()">← 前へ</button>
+                <span class="slide-indicator">17 / 17</span>
+                <button class="nav-button next" onclick="nextSlide()" disabled>次へ →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+
+            document.querySelectorAll('.slide-indicator').forEach((indicator, index) => {
+                if (slides[index].classList.contains('active')) {
+                    indicator.innerHTML = `${currentSlide + 1} / ${totalSlides}`;
+                }
+            });
+
+            document.querySelectorAll('.nav-button.prev').forEach(btn => {
+                btn.disabled = currentSlide === 0;
+            });
+            
+            document.querySelectorAll('.nav-button.next').forEach(btn => {
+                btn.disabled = currentSlide === totalSlides - 1;
+            });
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                previousSlide();
+            }
+        });
+
+        updateSlide();
+    </script>
+</body>
+</html>
